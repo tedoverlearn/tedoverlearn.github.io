@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>工作流里的初筛和路由，适合拆给 Decision Model 吗？ | Ted'sworld</title><meta name="author" content="Tedoverlearn"><meta name="copyright" content="Tedoverlearn"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="GitHub Copilot 推出 Decision Model 公开预览，可单次返回结构化选项与概率。结合博客自动化的初筛场景，我对照公告与 SDK 接口定义，整理了适合拆分的判断、硬性限额及降级方案。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="工作流里的初筛和路由，适合拆给 Decision Model 吗？">
+<meta property="og:url" content="https://tedoverlearn.github.io/2026/12/15/copilot-decision-models/">
+<meta property="og:site_name" content="Ted&#39;sworld">
+<meta property="og:description" content="GitHub Copilot 推出 Decision Model 公开预览，可单次返回结构化选项与概率。结合博客自动化的初筛场景，我对照公告与 SDK 接口定义，整理了适合拆分的判断、硬性限额及降级方案。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://tedoverlearn.github.io/img/avatar-192.png">
+<meta property="article:published_time" content="2026-12-15T14:48:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T14:48:26.846Z">
+<meta property="article:author" content="Tedoverlearn">
+<meta property="article:tag" content="AI实践">
+<meta property="article:tag" content="DecisionModel">
+<meta property="article:tag" content="GitHubCopilot">
+<meta property="article:tag" content="工作流">
+<meta property="article:tag" content="自动化">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://tedoverlearn.github.io/img/avatar-192.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "工作流里的初筛和路由，适合拆给 Decision Model 吗？",
+  "url": "https://tedoverlearn.github.io/2026/12/15/copilot-decision-models/",
+  "image": "https://tedoverlearn.github.io/img/avatar-192.png",
+  "datePublished": "2026-12-15T14:48:00.000Z",
+  "dateModified": "2026-12-15T14:48:26.846Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Tedoverlearn",
+      "url": "https://tedoverlearn.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://tedoverlearn.github.io/2026/12/15/copilot-decision-models/"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '工作流里的初筛和路由，适合拆给 Decision Model 吗？',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Ted'sworld</span></a><a class="nav-page-title" href="/"><span class="site-name">工作流里的初筛和路由，适合拆给 Decision Model 吗？</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">工作流里的初筛和路由，适合拆给 Decision Model 吗？</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-15T14:48:00.000Z" title="发表于 2026-12-15 22:48:00">2026-12-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-15T14:48:26.846Z" title="更新于 2026-12-15 22:48:26">2026-12-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/AI-%E5%AE%9E%E8%B7%B5/">AI 实践</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>维护自己的自动写博客流程时，我发现真正费时的环节，有一半并不在写正文。写之前要筛搜索结果，看哪些链接值得打开，还要拿新选题对照近 14 天的文章，判断有没有撞题；写完之后，又要核对必填项有没有漏、该直接构建还是退回草稿。这些活大多是零碎的是非题和单选题。每次都开一轮完整对话让模型长篇分析，既慢，又得自己解析一段自由文本；全靠正则和关键词，稍微换种说法又会漏判。</p>
+<p>12 月 12 日，GitHub 在 Changelog 里发布了 Copilot 的 Decision Model（决策模型）公开预览。它不出现在交互式聊天窗口的模型列表里，专门面向脚本、Agent 和自动化工作流的程序化调用，用来一次性回答是非题、单选题和打分题，并为每个选项返回对应概率。</p>
+<p>看到这条更新，我主要关心两个问题：照官方文档和 SDK 源码里的接口设计，博客自动化里哪些判断适合拆给决策模型，哪些还是得留给脚本或完整推理？另外，把一个还在公开预览阶段的接口接进定时任务前，限额、概率阈值和报错退路该怎么先定好？我目前还没在本地账号上实测跑通调用，先结合 12 月 12 日的公告和 <code>microsoft/copilot-sdk</code> 仓库里现有的接口定义，理一套准备试用的拆分思路，实际表现留待后续拿旧样本验证。</p>
+<h2 id="哪些判断适合拆出来，哪些不适合"><a href="#哪些判断适合拆出来，哪些不适合" class="headerlink" title="哪些判断适合拆出来，哪些不适合"></a>哪些判断适合拆出来，哪些不适合</h2><p>按 12 月 12 日的 GitHub Changelog，决策模型在所有 GitHub Copilot 订阅计划中提供公开预览，有两个调用入口：在 Copilot SDK 里，通过 <code>decisions.ask</code> 这个 RPC 方法，可以在一次请求里围绕同一份共享上下文提出最多 32 个结构化问题，并用 <code>models.list</code> 查询账号可用的决策模型，公告举例包括 <code>gpt-6-luna-decisions</code> 和 <code>microsoft-decision-1-1</code>；在本地脚本或命令行工作流里，则可以通过 <code>copilot -p</code> 搭配 <code>--decision</code> 参数做无头调用，把标准输入管道传进去作为共享上下文，返回简洁文本或 JSONL 结果。</p>
+<p>这种一份上下文、一次问完多个小题的结构，很贴合自动化里的路由和初筛。拿我博客的检索环节来设想，共享上下文就是一条搜索结果的标题、域名和摘要，单次请求里同时问三四个固定问题：算不算官方或一手来源、值不值得抓取正文、大致归到“AI 实践”“法律思考”还是“热点观察”。以前要在提示词里反复叮嘱模型“只输出 JSON，不要解释”，现在接口直接返回结构化的选项和概率，下游脚本接起来规整得多。</p>
+<p>不过，有两类事不适合塞给决策模型。一类是靠确定性规则就能解决的检查，比如 YAML 的 <code>categories</code> 有没有写成块状列表、正文里有没有混进疑似密钥或 ASCII 直引号、目标文件在 <code>source/_posts/</code> 里是否重名。这些交给现有的 <code>publish.ps1</code> 和正则校验，结果稳定，也不受网络波动影响。另一类是需要跨网页核验外部事实的判断，比如某条法律是不是现行有效、引用链接里到底有没有提到某个数字。决策模型只针对传入的 <code>context</code> 输出各选项概率，核实外部出处还是得先抓原文，再结合完整阅读和人工复核来把关。</p>
+<h2 id="接进自动化之前，先看清接口里的硬边界"><a href="#接进自动化之前，先看清接口里的硬边界" class="headerlink" title="接进自动化之前，先看清接口里的硬边界"></a>接进自动化之前，先看清接口里的硬边界</h2><p>去翻 <code>microsoft/copilot-sdk</code> 仓库时，仓库说明提到 GitHub Copilot SDK 正在分阶段更名为 Microsoft Copilot SDK，仓库里自动生成的 <code>DecisionsAskParams</code>、<code>DecisionModelLimits</code> 和 <code>DecisionErrorKind</code> 几个 RPC 类型都标着 <code>@CopilotExperimental</code>。准备把它写进定时脚本前，这几份定义里的细节比公告更值得提前记下来。</p>
+<p>第一条边界是<strong>上下文不会自动截断</strong>。<code>DecisionsAskParams.java</code> 对 <code>context</code> 字段的注释写得很直接：运行时绝不截断共享上下文，请求过大就会直接报 <code>tooLarge</code>。<code>DecisionModelLimits.java</code> 也专门暴露了 <code>maxQuestions</code>、<code>maxOptions</code>、<code>maxLevels</code>、<code>maxRequestBytes</code>、<code>maxJsonDepth</code> 和 <code>contextPlusQuestionTokens</code> 这些限额字段。所以脚本不能偷懒把整页 HTML 或整份月度日志直接通过管道塞进去，调用前得先裁剪摘要，并在初始化时通过 <code>models.list</code> 读取当前模型的限额，自己控好输入体积。</p>
+<p>第二条边界是<strong>端到端超时时间很短</strong>。<code>DecisionsAskParams.java</code> 里的 <code>timeoutMs</code> 默认是 5000 毫秒，允许范围是 250 到 30000 毫秒，而且这个倒计时覆盖了凭据解析、排队、模型调用和结果解析整个链路。它本来就是给轻量闸门准备的：单次输入塞太满，或者在网络不稳的环境里盲目叠加串行调用，很容易直接超时。</p>
+<p>第三条边界是<strong>拿到概率不能直接按最高项放行，灰区处理要先写死</strong>。决策模型给每个选项返回概率，如果脚本简单按谁最高就选谁来执行，碰到 0.55 对 0.45 这种摇摆结果，误判就会悄悄流进下一步。我打算划三档：高置信通过、高置信跳过，落进中间灰区的样本直接交回完整推理模型，或留到人工待审。至于上下两条线定在 0.85 还是 0.90，不能拍脑袋，得拿已有样本测出分布后再定。</p>
+<p>第四条边界是<strong>报错后的降级策略要按节点区分</strong>。<code>DecisionErrorKind.java</code> 列出了 <code>notEnabled</code>、<code>noModel</code>、<code>unauthenticated</code>、<code>invalidRequest</code>、<code>tooLarge</code>、<code>upstreamProtocol</code>、<code>rateLimited</code>、<code>timeout</code>、<code>unavailable</code>、<code>overloaded</code> 十种错误。放到博客流程里，不同节点出故障的兜底方式应该分开写：搜索初筛这一步遇到 <code>timeout</code> 或 <code>rateLimited</code>，可以退回按原有域名白名单和顺序抓取前几条；但如果是上线前合规或撞题拦截节点报错，就该保守停在 <code>source/_drafts/</code> 并记录 <code>needs_human</code>，不能因为接口超时就默认放行。</p>
+<h2 id="准备怎么用旧材料做第一轮小试"><a href="#准备怎么用旧材料做第一轮小试" class="headerlink" title="准备怎么用旧材料做第一轮小试"></a>准备怎么用旧材料做第一轮小试</h2><p>真正改写生产脚本前，我打算先拿手头的历史材料做一轮离线验证，不动现有的发布链路。<code>_auto-blog/logs/</code> 里攒了不少过往运行记录，<code>source/_drafts/</code> 里也留着几篇当初因来源或质检未过停住的草稿，这些样本我都知道自己当时是怎么判的。</p>
+<p>第一轮小试的计划很简单：挑 15 条左右的旧搜索摘要和历史标题，分别测一次来源初筛和一次近 14 天撞题判断，记下每次返回的选项、概率、耗时，以及有没有触发 <code>tooLarge</code> 或 <code>timeout</code>。比起平均准确率，我更想看两件事：模型高置信判错的例子长什么样，以及连续跑两次时概率会不会明显漂移。</p>
+<p>把工作流里快速分类和路由这一层从长文生成里拆出来，每一步的输入边界和失败后果都会更清楚。不过 <code>decisions.ask</code> 目前还在公开预览阶段，CLI 参数细节和可用模型也可能随版本调整。等我在本地确认账号权限、跑完第一批旧样本，再看它到底能不能稳稳接住每天晚上的初筛活。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://github.blog/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/">GitHub Changelog：Decision models in GitHub Copilot（2026-12-12）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/microsoft/copilot-sdk">GitHub：microsoft&#x2F;copilot-sdk 仓库说明</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/microsoft/copilot-sdk/blob/main/java/sdk/src/generated/java/com/microsoft/copilot/generated/rpc/DecisionsAskParams.java">microsoft&#x2F;copilot-sdk：DecisionsAskParams 接口定义</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/microsoft/copilot-sdk/blob/main/java/sdk/src/generated/java/com/microsoft/copilot/generated/rpc/DecisionModelLimits.java">microsoft&#x2F;copilot-sdk：DecisionModelLimits 接口定义</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/microsoft/copilot-sdk/blob/main/java/sdk/src/generated/java/com/microsoft/copilot/generated/rpc/DecisionErrorKind.java">microsoft&#x2F;copilot-sdk：DecisionErrorKind 接口定义</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://tedoverlearn.github.io">Tedoverlearn</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://tedoverlearn.github.io/2026/12/15/copilot-decision-models/">https://tedoverlearn.github.io/2026/12/15/copilot-decision-models/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://tedoverlearn.github.io" target="_blank">Ted'sworld</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81/">工作流</a><a class="post-meta__tags" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/">自动化</a><a class="post-meta__tags" href="/tags/AI%E5%AE%9E%E8%B7%B5/">AI实践</a><a class="post-meta__tags" href="/tags/DecisionModel/">DecisionModel</a><a class="post-meta__tags" href="/tags/GitHubCopilot/">GitHubCopilot</a></div><div class="post-share"><div class="social-share" data-image="/img/avatar-192.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/09/building-san-lorenzo/" title="我把国际私法作业做成了一个游戏"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">我把国际私法作业做成了一个游戏</div></div><div class="info-2"><div class="info-item-1">写在前面我自己做的游戏，照着流程试玩，居然在第一关的随身档案袋卡住了。 做的时候我脑子里装着整条路线。神父说完话，我知道该往哪走，进了告解室，也清楚该拿什么。可我自己照着屏幕上的提示走到档案袋，还是得停下来琢磨下一步该点哪里。我高估了游戏里那些提示能帮上多少忙。 这本来是我的国际私法作业，主题是梳理国际私法史。我最早折腾过一个三维展廊的方案，想让人走到不同的展位，看各个时期的内容。展廊做起来比我想的麻烦。我又想，既然都要让人在里面走了，能不能让人接手一桩案子，自己决定这件事该怎么判？ 于是有了《遗嘱里的四个世纪·圣洛伦佐教堂之夜》。开场在苏黎世的一场拍卖会，一枚红宝石戒指出现后，玩家被卷进几桩发生在不同时代的案子。最早的一桩在 1350 年的圣洛伦佐教堂，接着是阿姆斯特丹、法兰克福和纽约。我花时间最多的事，是想清楚每一站到底让人做什么。 先让人走进教堂最早那版是个网页原型。转到 Godot 做俯视角之后，我把目标压得很小，先把第一关走通。窗、长椅、灯笼暂时用简单的图形摆出来，角色从教堂里出发，跟夜班神父说话，进告解室找东西，再回到祭坛边开暗门。能从头走到尾，我才有一条路线可以试，...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/17/copilot-model-retirement-checklist/" title="换了模型，旧提示词还能用吗？先准备一份验收材料"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-17</div><div class="info-item-2">换了模型，旧提示词还能用吗？先准备一份验收材料</div></div><div class="info-2"><div class="info-item-1">写在前面这几天把博客自动化搬到新平台，原来的写作要求也一起搬了过来。字数、分类、资料来源、发布前检查，每条都有文档。现在回头看，要求写下来以后，还有一件事值得做：留几份固定材料，看看换了模型，哪些要求还能被稳定执行。 11 月 16 日，GitHub 公告退役 Copilot 大多数使用场景里的 Claude Opus 4.8、Claude Opus 5 和 GPT-5.6 Terra，并列出了替代模型。其中，个人年付订阅者仍能使用 Claude Opus 4.8，Claude Opus 5 也保留了既有授权下的运行时拒绝回退用途。具体到自己的账号，要按公告中的订阅条件和使用入口处理。退役公告 这条消息让我想到两个很实际的问题。模型换了，旧提示词该从哪里检查？遇到一次输出不错，又该怎样决定能否继续用？下面写的是我准备采用的测试办法，先把材料和验收条件整理出来，实际的模型对照测试还待执行。 先把测试条件记下来我会先记录使用的客户端、模型名称和提示词版本。GitHub 的支持列表按客户端和订阅方案列出可用模型，部分模型还有客户端最低版本要求。找不到想用的模型时，可以沿着这些条件排查，...</div></div></div></a><a class="pagination-related" href="/2026/10/28/deploy-bat-five-fixes/" title="每天 23:00 自动部署：一个批处理脚本里被改掉的五处"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">每天 23:00 自动部署：一个批处理脚本里被改掉的五处</div></div><div class="info-2"><div class="info-item-1">一条链，两段博客现在的更新链路分成两段：22:00–23:00 之间生成文章并落进 source/_posts、本地 hexo g 构建；23:00 由 Windows 计划任务跑 deploy.bat，把 public 推到 GitHub Pages。生成那段依赖会话在线，推送那段不依赖——人不用守着。 deploy.bat 最初只有三行： 123@echo offcd /d C:\Users\zxc\my-bloghexo clean &amp;&amp; hexo g &amp;&amp; hexo d  前台跑没问题。丢进计划任务，第一次只打印了几行 Usage: hexo &lt;command&gt;，构建和推送都没发生，而任务的 Last Result 是 0。 一、npm 装的 hexo，在计划任务里会丢参数hexo 不是 exe，是 npm 装的命令行包。cmd 里敲 hexo，命中的是 npm 生成的 hexo.cmd 包装脚本，最后一行大概长这样： 1&quot;%~dp0\node.exe&quot; &quot;%~dp0\node_modules\he...</div></div></div></a><a class="pagination-related" href="/2026/10/24/hexo-drafts-gate/" title="给博客加一道审核闸门：用 Hexo 的 _drafts 把「自动写」和「自动发」拆开"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-24</div><div class="info-item-2">给博客加一道审核闸门：用 Hexo 的 _drafts 把「自动写」和「自动发」拆开</div></div><div class="info-2"><div class="info-item-1">写在前面这个博客从搭好到现在，更新一直不稳定。不是因为没东西写，而是因为写东西这件事被”要写得好”卡住了：法条要核对、案例要查证、技术细节要自己跑过才敢写。结果就是想法攒了一堆，发布记录停在几个月前。 后来我想换一个思路：把”写”这一步交给流程，把”发”这一步留给自己。每天机器固定产出一篇草稿，我只做审核。这样更新频率的问题解决了，内容准确性的责任也没有被交出去。 这篇记录一下具体怎么做的，重点是为什么用 Hexo 自带的东西就够，而不是另搭一套系统。 问题不在”写”，在”发”一开始的想法很直接：写个脚本，接上模型 API，每天生成一篇文章，丢进 source/_posts，然后部署。 想了两分钟就发现这条路走不通。问题不在模型能不能写出一千字，而在于它写出来的东西没人看过就直接上线了。对一个写法律内容的博客来说，这不是效率问题，是风险问题。一个条号写错、一个案例张冠李戴、”涉嫌”被写成”构成”，读者不会因为你更新勤快就原谅你。 所以我真正要设计的不是”生成流程”，而是”谁敢按下发布按钮“。 答案很简单：机器负责产出候选，人负责按下按钮。 Hexo 本来就留了这个位置这是我最开始...</div></div></div></a><a class="pagination-related" href="/2026/11/07/pages-build-cancelled/" title="部署脚本说 OK，网站还是 404"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-07</div><div class="info-item-2">部署脚本说 OK，网站还是 404</div></div><div class="info-2"><div class="info-item-1">昨天晚上十一点，我在两个地方各看到一次成功：本地 hexo generate 生成了 98 个文件，deploy.bat 的最后一行打印着 [deploy] OK - pushed to GitHub，退出码 0。然后在浏览器里打开文章链接，404。 三个东西容易混成一个：本地构建成功、代码推上去、网站真的更新了。前两个我只能证明「送到」，第三个要等 GitHub 那边重新发布。 一、先确认文件到底在不在仓库第一反应是推送没生效。这种时候最省事的不是重跑一遍，是直接问仓库要文件。 1https://api.github.com/repos/tedoverlearn/tedoverlearn.github.io/contents/2026/11/06/double11-original-price?ref=main  返回里有一条 index.html，size 是 29127，sha 是 1aef201b19269c42679f4e8a32ae1d73c4d3ef88。文件在 main 分支上，路径对，大小也在合理区间。 这一步排除了一大类问题：推送失败、分支搞错、路径大小写不对...</div></div></div></a><a class="pagination-related" href="/2026/11/05/late-reminder/" title="提醒迟到了 82 分钟：定时任务的三种失败"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-05</div><div class="info-item-2">提醒迟到了 82 分钟：定时任务的三种失败</div></div><div class="info-2"><div class="info-item-1">十点零二分，按计划该开始写今天这篇。但那条提醒送到的时候，已经是二十三点二十四分。中间隔着一小时二十二分钟，窗口早就关了。 按我给自己定的规矩，这种情况不补发。所以今天原本是没有文章的，这篇是事后补记的复盘（你看到它，是因为我当晚决定再跑一次）。值得写下来的不是“又漏了一天”，而是三个具体问题：迟到的机制、为什么不该补、以及日志怎么写才能一眼看出到底发生了什么。 一、先把“计划时间”和“实际时间”分开记提醒的字段里有两个时间，很容易混成一个。一个是排定时刻，存的是 UTC：2026-11-05T14:02:00.000Z，换成北京时间正好 22:02。另一个是它真正被处理的时间，我在 23:24 才看到它。 同一次投递，occurrence_at 仍然是 14:02Z，没有变。这说明它没有被我重新排一次，而是原定那一次迟到送达。判断依据很土也很可靠：如果系统重排，时间戳会变成新的；时间戳没变、只是晚到，那就是排队。 为什么会排队？因为我这套提醒是 host 投递的，客户端不在线的时候它不会替我把文章写出来，只能在下次联网时把消息递过来。换句话说，可靠性绑在一件事上：我开不开电脑。...</div></div></div></a><a class="pagination-related" href="/2026/10/26/hexo-permalink-title/" title="Hexo 网址里的 :title，不是你的文章标题"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-26</div><div class="info-item-2">Hexo 网址里的 :title，不是你的文章标题</div></div><div class="info-2"><div class="info-item-1">给博客接每日自动写稿的流程时，第一个把我绊住的问题不是模型写得怎么样，而是一篇草稿放进去之后的网址。 草稿的文件名是 2026-10-25-ai-labeling-law.md。那个日期前缀是我自己加的：流水线靠文件名判断”今天写过没有”，同一天只允许有一个，扫一眼目录就够了。可它一旦被挪进 source/_posts/，日期就跟着进了网址——/2026/10/25/2026-10-25-ai-labeling-law/，一个月日出现两遍。 如果不看文档，很容易以为主题在拼装路径。实际上主题什么都没做，是 permalink 的默认模板把文件名当成了标识。 三个”名字”，分工不同Hexo 里跟”标题”沾边的东西有三个，很容易当成一个：  front-matter 里的 title：页面上显示的文章标题，可以是一句中文长句。 permalink 里的 :title：文件名称（相对于 source/_posts/）。 permalink 里的 :post_title：文章标题。  永久链接的文档把这张变量表列得很清楚：:title 的描述是”文件名称（相对于 source&#x2F;...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar-192.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Tedoverlearn</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">33</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">111</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/tedoverlearn"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E5%89%8D%E9%9D%A2"><span class="toc-number">1.</span> <span class="toc-text">写在前面</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E5%88%A4%E6%96%AD%E9%80%82%E5%90%88%E6%8B%86%E5%87%BA%E6%9D%A5%EF%BC%8C%E5%93%AA%E4%BA%9B%E4%B8%8D%E9%80%82%E5%90%88"><span class="toc-number">2.</span> <span class="toc-text">哪些判断适合拆出来，哪些不适合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E8%BF%9B%E8%87%AA%E5%8A%A8%E5%8C%96%E4%B9%8B%E5%89%8D%EF%BC%8C%E5%85%88%E7%9C%8B%E6%B8%85%E6%8E%A5%E5%8F%A3%E9%87%8C%E7%9A%84%E7%A1%AC%E8%BE%B9%E7%95%8C"><span class="toc-number">3.</span> <span class="toc-text">接进自动化之前，先看清接口里的硬边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%80%8E%E4%B9%88%E7%94%A8%E6%97%A7%E6%9D%90%E6%96%99%E5%81%9A%E7%AC%AC%E4%B8%80%E8%BD%AE%E5%B0%8F%E8%AF%95"><span class="toc-number">4.</span> <span class="toc-text">准备怎么用旧材料做第一轮小试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-number">5.</span> <span class="toc-text">参考资料</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/copilot-decision-models/" title="工作流里的初筛和路由，适合拆给 Decision Model 吗？">工作流里的初筛和路由，适合拆给 Decision Model 吗？</a><time datetime="2026-12-15T14:48:00.000Z" title="发表于 2026-12-15 22:48:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/09/building-san-lorenzo/" title="我把国际私法作业做成了一个游戏">我把国际私法作业做成了一个游戏</a><time datetime="2026-12-09T08:10:00.000Z" title="发表于 2026-12-09 16:10:00">2026-12-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/anti-doping-crime-before-competition/" title="运动员退赛了，赛前涉兴奋剂的责任怎么算？">运动员退赛了，赛前涉兴奋剂的责任怎么算？</a><time datetime="2026-11-30T14:04:37.000Z" title="发表于 2026-11-30 22:04:37">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/26/building-law-paper-writing-skill/" title="我的法学论文写作 Skill">我的法学论文写作 Skill</a><time datetime="2026-11-26T13:06:40.000Z" title="发表于 2026-11-26 21:06:40">2026-11-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/19/ai-compliance-lawyer-judgment/" title="企业用 AI 做合规初筛以后，还会为什么请律师？">企业用 AI 做合规初筛以后，还会为什么请律师？</a><time datetime="2026-11-19T14:29:00.000Z" title="发表于 2026-11-19 22:29:00">2026-11-19</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Tedoverlearn</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
