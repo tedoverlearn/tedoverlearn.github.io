@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>两天做了两支代码画的 AI MV，第二支我把路子全换了 | Ted'sworld</title><meta name="author" content="Tedoverlearn"><meta name="copyright" content="Tedoverlearn"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="两天内用 AI 写代码连做两支逐帧 MV：第一支用 HTML Canvas 硬画蜡笔水彩风踩了不少视觉坑，第二支改用 Python 640×360 像素画布配固定人物素材与多进程渲染，记这两套方案的取舍和改版过程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="两天做了两支代码画的 AI MV，第二支我把路子全换了">
+<meta property="og:url" content="https://tedoverlearn.github.io/2026/12/17/two-code-driven-ai-mvs/">
+<meta property="og:site_name" content="Ted&#39;sworld">
+<meta property="og:description" content="两天内用 AI 写代码连做两支逐帧 MV：第一支用 HTML Canvas 硬画蜡笔水彩风踩了不少视觉坑，第二支改用 Python 640×360 像素画布配固定人物素材与多进程渲染，记这两套方案的取舍和改版过程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://tedoverlearn.github.io/img/avatar-192.png">
+<meta property="article:published_time" content="2026-12-17T15:38:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T15:38:06.871Z">
+<meta property="article:author" content="Tedoverlearn">
+<meta property="article:tag" content="AI实践">
+<meta property="article:tag" content="Canvas">
+<meta property="article:tag" content="FFmpeg">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="代码动画">
+<meta property="article:tag" content="像素动画">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://tedoverlearn.github.io/img/avatar-192.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "两天做了两支代码画的 AI MV，第二支我把路子全换了",
+  "url": "https://tedoverlearn.github.io/2026/12/17/two-code-driven-ai-mvs/",
+  "image": "https://tedoverlearn.github.io/img/avatar-192.png",
+  "datePublished": "2026-12-17T15:38:00.000Z",
+  "dateModified": "2026-12-17T15:38:06.871Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Tedoverlearn",
+      "url": "https://tedoverlearn.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://tedoverlearn.github.io/2026/12/17/two-code-driven-ai-mvs/"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '两天做了两支代码画的 AI MV，第二支我把路子全换了',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Ted'sworld</span></a><a class="nav-page-title" href="/"><span class="site-name">两天做了两支代码画的 AI MV，第二支我把路子全换了</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">两天做了两支代码画的 AI MV，第二支我把路子全换了</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-17T15:38:00.000Z" title="发表于 2026-12-17 23:38:00">2026-12-17</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-17T15:38:06.871Z" title="更新于 2026-12-17 23:38:06">2026-12-17</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/AI-%E5%AE%9E%E8%B7%B5/">AI 实践</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="写在前面"><a href="#写在前面" class="headerlink" title="写在前面"></a>写在前面</h2><p>第一支代码 MV《Open Arms》第一版渲了九分多钟。成片导出来，我盯着卧室镜头愣住了：主角双脚悬在床下沿木框上，离地板差着七十来像素；手腕上缠的白色有线耳机是锐利的高清矢量折线，贴在蜡笔水彩画面里像硬抠上去的贴纸；还有二十多镜干脆是一面光秃秃的纯色墙，配一个干站着的人。</p>
+<p>这两天我让 AI 搭档写代码，连着做了两支不走文生视频、全靠程序逐帧画出来的 MV。第一支是 SZA 的《Open Arms》，用 HTML Canvas 2D 画了 3 分 59 秒的蜡笔水彩风，改出第二版 <code>mv-r2.mp4</code>；第二天干脆换了套路子，改用 Python 加 Pillow 做了 5 分 45 秒的 16-bit 像素风《You Are Not Alone》，从 <code>v1</code> 迭代到 <code>v2</code>，最后又把开场手写签名水印合成了进去。</p>
+<p>连着跑完这两套工程，我最在意的其实就两件事：同样靠代码画画面，第一支怎么就容易滑成“空墙配贴纸”，第二支又是靠什么把观感稳住的？还有，想让角色不崩，到底该拿函数硬画，还是老老实实交给固定像素素材？</p>
+<h2 id="《Open-Arms》：纯代码画-71-镜，工程全过，成片却生硬"><a href="#《Open-Arms》：纯代码画-71-镜，工程全过，成片却生硬" class="headerlink" title="《Open Arms》：纯代码画 71 镜，工程全过，成片却生硬"></a>《Open Arms》：纯代码画 71 镜，工程全过，成片却生硬</h2><p>第一支 MV 我一开始就把工程规矩立得很严。先用 <code>librosa</code> 算出原曲 BPM 78.30 和 294 个拍点，再用 Whisper 转出 63 行歌词时间轴；视觉上拿 <code>style.js</code> 锁死 37 个蜡笔水彩配色，<code>character.js</code> 只留唯一绘制入口 <code>drawCharacter</code>；最核心的是 <code>index.html</code> 暴露纯函数 <code>window.renderAt(t)</code>，随机数全固定种子，保证同一时间戳连调两次像素零差异。本地连 Playwright 都没装，直接写了个零依赖的 Node 脚本调起无头 Chrome，把 7190 帧 1920×1080 无损画面通过管道实时喂给 FFmpeg 合成。</p>
+<p>单看工程指标，第一版几乎挑不出毛病：71 个镜头零偏拍、零黑帧、零跳帧，音画和响度也对得齐整。可真坐下来看片，毛病全是脚本测不出来的。卧室 7 个镜头把脚底 <code>y</code> 坐标写在了 <code>895–905</code>，而床脚实际落地点在 <code>y=966</code>，人物看着就像踩空；耳机线和手机用了平滑的 <code>ctx.stroke()</code>，一拉近景就跟粗颗粒蜡笔人物打架；二十多镜缺景深也没互动，活像在纯色底图上贴歌词。</p>
+<p>改 <code>mv-r2.mp4</code> 时我学乖了，先把关键改动抽成 12 张单帧验收图，看妥才重渲全片。7 个卧室镜头的脚位统一压到 <code>y=976–984</code>，补上落地影；<code>character.js</code> 里的耳机线和手机全改成粗颗粒蜡笔曲线；空墙补进窗光、雨丝、家具纵深，再加个无面孔的水彩对手剪影，把“迎近、抱空、挣脱”的歌词情绪演出来；最后按 <code>390px</code> 手机竖屏宽度过了一遍，顺手放大前奏小字，给超长歌词加上双行折行。这套管线很可控，但画面每厚一层，都得在 Canvas 代码里手抠大量坐标和笔触，改起来真累。</p>
+<h2 id="《You-Are-Not-Alone》：锁死-640×360-画布，把角色交给素材"><a href="#《You-Are-Not-Alone》：锁死-640×360-画布，把角色交给素材" class="headerlink" title="《You Are Not Alone》：锁死 640×360 画布，把角色交给素材"></a>《You Are Not Alone》：锁死 640×360 画布，把角色交给素材</h2><p>第二天做《You Are Not Alone》，我干脆换了打法。先逐帧拆了一支参考像素 MV 的参数，写完 <code>STYLE.md</code> 和 <code>src/style.py</code> 才动第一行动画代码：全片在 640×360 逻辑画布上用 Pillow 和 NumPy 逐像素绘制，导出时严格做整数 ×3 最近邻放大到 1920×1080，明令禁掉蜡笔纸纹、抗锯齿、小数缩放和角色旋转。边界卡死后，画面天生就是硬朗的像素格。19 个场景统一铺了三层视差背景、三层飘雪、随机亮灭的暖黄窗灯，再叠上 Bayer 4×4 有序抖动光晕和轻度 bloom 泛光，镜头慢推十几秒也有活气，不再像静态 PPT。</p>
+<p>真正省心的改动在角色层。纯靠代码画人脸和身体，动作一多就僵，这次我改成混合路子：先从参考图采样 6 个角色主色，把绿幕背景的像素角色表交给 <code>extract_sprites.py</code>。脚本从四条边漫水填充扣掉绿底，再清掉腿臂之间的封闭绿洞，做两轮边缘去溢色，把 JPEG 压缩留下的绿边压回深色描边，切出 11 套无损透明通道的女主姿态（正站、微笑、背影、四帧走路、特写、捧热饮、接雪、挥手、侧坐）；到 <code>v2</code> 又补进好友重聚的几组角色素材。真正写进 <code>src/character.py</code> 的，只是叠在原图眼眶和脸颊坐标上的自然眨眼和微红腮红。人物辨识度稳住了，画五官的上千行代码也省了。</p>
+<p>出片速度也跟着提了上来。Python 用 <code>ProcessPoolExecutor</code> 按每批 120 帧多进程并发出图，原始 RGB 字节流直接通过管道送进 FFmpeg，省去落盘上万张 PNG 的磁盘开销。片头我顺手加了个收尾：用 <code>build_watermark_mv.py</code> 把绿底手写 <code>Tedoverlearn</code> 签名视频按亮度差提取出笔画透明通道，加上柔和暗影，叠在片头标题正下方。</p>
+<h2 id="两支做完，真正省事的是先画红线"><a href="#两支做完，真正省事的是先画红线" class="headerlink" title="两支做完，真正省事的是先画红线"></a>两支做完，真正省事的是先画红线</h2><p>两套方案各有顺手处。Canvas 配纯函数 <code>renderAt(t)</code> 适合切镜细碎、强卡拍点的歌，哪一秒穿帮，单抽那一帧就能定位；低分辨率像素画布配固定透明通道 sprite，则把“画风漂、人脸崩”两个最头疼的问题挡在了开写之前，五分多钟的慢歌也撑得住场面。</p>
+<p>不过有两条教训在哪套技术栈里都一样。先说验收，别指望“零黑帧、零报错”的脚本报告替你把关，先跑 10 秒样片、抽十几张关键帧肉眼过一遍，能省下反复重渲全片的半个小时。再说音源，这两支 MV 用的是商业版权歌曲，本地练手和复盘工作流没问题，真要公开发布，还是得换成原创或取得授权的音源。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API">MDN Web Docs：Canvas API 文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://pillow.readthedocs.io/en/stable/">Pillow 官方文档（PIL Fork）</a></li>
+<li><a target="_blank" rel="noopener" href="https://librosa.org/doc/latest/index.html">librosa 官方文档（音乐节拍与音频分析）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/FFmpeg/FFmpeg">FFmpeg 官方源码仓库</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://tedoverlearn.github.io">Tedoverlearn</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://tedoverlearn.github.io/2026/12/17/two-code-driven-ai-mvs/">https://tedoverlearn.github.io/2026/12/17/two-code-driven-ai-mvs/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://tedoverlearn.github.io" target="_blank">Ted'sworld</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E4%BB%A3%E7%A0%81%E5%8A%A8%E7%94%BB/">代码动画</a><a class="post-meta__tags" href="/tags/%E5%83%8F%E7%B4%A0%E5%8A%A8%E7%94%BB/">像素动画</a><a class="post-meta__tags" href="/tags/AI%E5%AE%9E%E8%B7%B5/">AI实践</a><a class="post-meta__tags" href="/tags/Canvas/">Canvas</a><a class="post-meta__tags" href="/tags/FFmpeg/">FFmpeg</a><a class="post-meta__tags" href="/tags/Python/">Python</a></div><div class="post-share"><div class="social-share" data-image="/img/avatar-192.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/16/caac-powerbank-draft-rules/" title="充电宝乘机新规征求意见：生产端的新国标，怎么管到登机口？"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">充电宝乘机新规征求意见：生产端的新国标，怎么管到登机口？</div></div><div class="info-2"><div class="info-item-1">写在前面12 月 11 日，中国民用航空局运输司就《中国民航局关于旅客携带充电宝乘机的规定（征求意见稿）》公开征求意见，12 月 24 日截止。翻完两页附件，严禁托运、不超过 100 Wh 免批、每人限带两个、机上全程禁用这些老规矩没怎么变，值得细看的是第四条和第六条。 第四条把 3C 认证核验从境内航班扩到境内始发的国际（地区）航班，禁带范围新增“CCC 认证证书全被撤销品牌的充电宝”。第六条挂钩 2026 年 3 月 31 日发布的强制性国家标准《移动电源安全技术规范》（GB 47372-2026），提出“自 2027 年 x 月 x 日起，所有旅客携带境内购买的充电宝均须符合新国标”。目前文件仍在征求意见，尚未施行。 顺着这两条往下想，我卡在两个问题上：强制性国标管的是生产和销售，民航凭什么把早年合法买来的旧充电宝挡在登机口外，待填的“2027 年 x 月 x 日”该怎么定？另外，把“境内购买”、动态更新的撤销品牌清单和新国标全压到安检口，现场由谁来举证？ 生产端的国标，怎么变成登机口的门槛按现行《中华人民共和国标准化法》（2017 年修订、2018 年 1 月 1 日施行...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/15/copilot-decision-models/" title="工作流里的初筛和路由，适合拆给 Decision Model 吗？"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-15</div><div class="info-item-2">工作流里的初筛和路由，适合拆给 Decision Model 吗？</div></div><div class="info-2"><div class="info-item-1">写在前面维护自己的自动写博客流程时，我发现真正费时的环节，有一半并不在写正文。写之前要筛搜索结果，看哪些链接值得打开，还要拿新选题对照近 14 天的文章，判断有没有撞题；写完之后，又要核对必填项有没有漏、该直接构建还是退回草稿。这些活大多是零碎的是非题和单选题。每次都开一轮完整对话让模型长篇分析，既慢，又得自己解析一段自由文本；全靠正则和关键词，稍微换种说法又会漏判。 12 月 12 日，GitHub 在 Changelog 里发布了 Copilot 的 Decision Model（决策模型）公开预览。它不出现在交互式聊天窗口的模型列表里，专门面向脚本、Agent 和自动化工作流的程序化调用，用来一次性回答是非题、单选题和打分题，并为每个选项返回对应概率。 看到这条更新，我主要关心两个问题：照官方文档和 SDK 源码里的接口设计，博客自动化里哪些判断适合拆给决策模型，哪些还是得留给脚本或完整推理？另外，把一个还在公开预览阶段的接口接进定时任务前，限额、概率阈值和报错退路该怎么先定好？我目前还没在本地账号上实测跑通调用，先结合 12 月 12 日的公告和 microsoft/co...</div></div></div></a><a class="pagination-related" href="/2026/11/17/copilot-model-retirement-checklist/" title="换了模型，旧提示词还能用吗？先准备一份验收材料"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-17</div><div class="info-item-2">换了模型，旧提示词还能用吗？先准备一份验收材料</div></div><div class="info-2"><div class="info-item-1">写在前面这几天把博客自动化搬到新平台，原来的写作要求也一起搬了过来。字数、分类、资料来源、发布前检查，每条都有文档。现在回头看，要求写下来以后，还有一件事值得做：留几份固定材料，看看换了模型，哪些要求还能被稳定执行。 11 月 16 日，GitHub 公告退役 Copilot 大多数使用场景里的 Claude Opus 4.8、Claude Opus 5 和 GPT-5.6 Terra，并列出了替代模型。其中，个人年付订阅者仍能使用 Claude Opus 4.8，Claude Opus 5 也保留了既有授权下的运行时拒绝回退用途。具体到自己的账号，要按公告中的订阅条件和使用入口处理。退役公告 这条消息让我想到两个很实际的问题。模型换了，旧提示词该从哪里检查？遇到一次输出不错，又该怎样决定能否继续用？下面写的是我准备采用的测试办法，先把材料和验收条件整理出来，实际的模型对照测试还待执行。 先把测试条件记下来我会先记录使用的客户端、模型名称和提示词版本。GitHub 的支持列表按客户端和订阅方案列出可用模型，部分模型还有客户端最低版本要求。找不到想用的模型时，可以沿着这些条件排查，...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar-192.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Tedoverlearn</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">35</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">120</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/tedoverlearn"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E5%89%8D%E9%9D%A2"><span class="toc-number">1.</span> <span class="toc-text">写在前面</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E3%80%8AOpen-Arms%E3%80%8B%EF%BC%9A%E7%BA%AF%E4%BB%A3%E7%A0%81%E7%94%BB-71-%E9%95%9C%EF%BC%8C%E5%B7%A5%E7%A8%8B%E5%85%A8%E8%BF%87%EF%BC%8C%E6%88%90%E7%89%87%E5%8D%B4%E7%94%9F%E7%A1%AC"><span class="toc-number">2.</span> <span class="toc-text">《Open Arms》：纯代码画 71 镜，工程全过，成片却生硬</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E3%80%8AYou-Are-Not-Alone%E3%80%8B%EF%BC%9A%E9%94%81%E6%AD%BB-640%C3%97360-%E7%94%BB%E5%B8%83%EF%BC%8C%E6%8A%8A%E8%A7%92%E8%89%B2%E4%BA%A4%E7%BB%99%E7%B4%A0%E6%9D%90"><span class="toc-number">3.</span> <span class="toc-text">《You Are Not Alone》：锁死 640×360 画布，把角色交给素材</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E6%94%AF%E5%81%9A%E5%AE%8C%EF%BC%8C%E7%9C%9F%E6%AD%A3%E7%9C%81%E4%BA%8B%E7%9A%84%E6%98%AF%E5%85%88%E7%94%BB%E7%BA%A2%E7%BA%BF"><span class="toc-number">4.</span> <span class="toc-text">两支做完，真正省事的是先画红线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-number">5.</span> <span class="toc-text">参考资料</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/17/two-code-driven-ai-mvs/" title="两天做了两支代码画的 AI MV，第二支我把路子全换了">两天做了两支代码画的 AI MV，第二支我把路子全换了</a><time datetime="2026-12-17T15:38:00.000Z" title="发表于 2026-12-17 23:38:00">2026-12-17</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/caac-powerbank-draft-rules/" title="充电宝乘机新规征求意见：生产端的新国标，怎么管到登机口？">充电宝乘机新规征求意见：生产端的新国标，怎么管到登机口？</a><time datetime="2026-12-16T11:41:00.000Z" title="发表于 2026-12-16 19:41:00">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/copilot-decision-models/" title="工作流里的初筛和路由，适合拆给 Decision Model 吗？">工作流里的初筛和路由，适合拆给 Decision Model 吗？</a><time datetime="2026-12-15T14:48:00.000Z" title="发表于 2026-12-15 22:48:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/09/building-san-lorenzo/" title="我把国际私法作业做成了一个游戏">我把国际私法作业做成了一个游戏</a><time datetime="2026-12-09T08:10:00.000Z" title="发表于 2026-12-09 16:10:00">2026-12-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/anti-doping-crime-before-competition/" title="运动员退赛了，赛前涉兴奋剂的责任怎么算？">运动员退赛了，赛前涉兴奋剂的责任怎么算？</a><time datetime="2026-11-30T14:04:37.000Z" title="发表于 2026-11-30 22:04:37">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Tedoverlearn</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
